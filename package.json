@@ -13,7 +13,7 @@
     "demo": "node --experimental-strip-types scripts/simulate.ts --script",
     "preflight": "node --experimental-strip-types scripts/preflight-live.ts",
     "migrate": "tsx scripts/migrate.ts",
-    "test": "node --experimental-strip-types scripts/test.ts && node --experimental-strip-types scripts/check-channels.ts",
+    "test": "node --experimental-strip-types scripts/test.ts && node --experimental-strip-types scripts/check-channels.ts && node --experimental-strip-types --test scripts/test-provider.ts",
     "validate": "node --experimental-strip-types scripts/validate.ts",
     "ci": "npm run validate && npm test",
     "typecheck": "tsc --noEmit"
