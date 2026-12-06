@@ -1,5 +1,5 @@
 // Simulator — talk to the agent without WhatsApp.
-//   Live REPL (real Claude):   npm run simulate            (needs ANTHROPIC_API_KEY)
+//   Live REPL:                npm run simulate            (needs a provider API key)
 //   Offline scripted demo:     npm run demo                (zero network, real tools)
 // The scripted demo invokes the REAL tool pack, so totals are truly computed and a
 // real structured ticket is emitted — your bulletproof fallback if the wifi dies.
@@ -95,8 +95,8 @@ async function runScript() {
 
 // ─── live REPL against the real model ─────────────────────────────────────
 async function runRepl() {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.log(C.yellow("\n⚠  No hay ANTHROPIC_API_KEY. Usa el demo offline:  npm run demo\n"));
+  if (!process.env.OPENROUTER_API_KEY && !process.env.ANTHROPIC_API_KEY) {
+    console.log(C.yellow("\n⚠  Configura OPENROUTER_API_KEY o ANTHROPIC_API_KEY. Demo offline: npm run demo\n"));
     process.exit(1);
   }
   const { runAgent } = await import("../src/agent.ts");

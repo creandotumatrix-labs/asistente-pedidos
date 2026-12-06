@@ -1,4 +1,4 @@
-// Shared Claude tool-use runtime. The ONLY module that imports the Anthropic
+// Shared Messages API tool-use runtime. The ONLY module that imports the Anthropic
 // SDK. Identical loop for every business; the config decides persona + tools.
 import Anthropic from "@anthropic-ai/sdk";
 import type { Session, ToolContext, Menu, Listing } from "./types.ts";
@@ -6,17 +6,32 @@ import { loadConfig, loadMenu, loadListings } from "./config.ts";
 import { buildSystemPrompt } from "./prompt.ts";
 import { getToolPack, findTool, toAnthropicTools } from "./tools/index.ts";
 
-const MODEL = process.env.MODEL || "claude-sonnet-4-6";
 const MAX_STEPS = 6; // tool-call rounds before we force a reply
 const MAX_TOKENS = 1024;
 
+export function modelName(): string {
+  return process.env.OPENROUTER_API_KEY
+    ? process.env.OPENROUTER_MODEL || "google/gemini-3.1-flash-lite"
+    : process.env.MODEL || "claude-sonnet-4-6";
+}
+
 let client: Anthropic | null = null;
 function getClient(): Anthropic {
-if (!client) {
-if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY no está configurada.");
-client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-}
-return client;
+  if (client) return client;
+
+  const openrouterKey = process.env.OPENROUTER_API_KEY;
+  if (openrouterKey) {
+    client = new Anthropic({
+      baseURL: "https://openrouter.ai/api",
+      apiKey: null,
+      authToken: openrouterKey,
+    });
+  } else {
+    const anthropicKey = process.env.ANTHROPIC_API_KEY;
+    if (!anthropicKey) throw new Error("Falta OPENROUTER_API_KEY o ANTHROPIC_API_KEY.");
+    client = new Anthropic({ apiKey: anthropicKey });
+  }
+  return client;
 }
 
 export type Emit = (event: string, payload: Record<string, unknown>) => void;
@@ -26,6 +41,8 @@ export type Emit = (event: string, payload: Record<string, unknown>) => void;
 * reservations) and returns the assistant text to send back over the channel.
 */
 export async function runAgent(session: Session, userText: string, emit: Emit): Promise<string[]> {
+const llm = getClient();
+const model = modelName();
 const config = loadConfig(session.businessSlug);
 const pack = getToolPack(config.tool_pack);
 const tools = toAnthropicTools(pack);
@@ -50,8 +67,8 @@ session.messages.push({ role: "user", content: userText });
 const out: string[] = [];
 
 for (let step = 0; step < MAX_STEPS; step++) {
-const resp = await getClient().messages.create({
-model: MODEL,
+const resp = await llm.messages.create({
+model,
 max_tokens: MAX_TOKENS,
 system,
 messages: session.messages as Anthropic.MessageParam[],

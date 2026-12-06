@@ -32,7 +32,7 @@ El runtime, los adaptadores de canal, la sesión, el ensamblado del prompt y el 
 
 ```bash
 npm install
-cp .env.example .env          # agrega ANTHROPIC_API_KEY (+ credenciales de canal)
+cp .env.example .env          # agrega OPENROUTER_API_KEY o ANTHROPIC_API_KEY (+ credenciales de canal)
 npm run validate              # preflight: configs, menú, matemática del PRD = $170
 npm test                      # 15 tests determinísticos + 5 smoke checks de canal
 npm run demo                  # flujo de taquería offline con guión (tu respaldo sin internet)
@@ -45,7 +45,9 @@ Abre el proyector en **http://localhost:8080/kitchen**, escríbele al número de
 
 ## Deploy en 5 minutos
 
-Necesitas: Node ≥ 20, un `ANTHROPIC_API_KEY`, y un túnel HTTPS público (`ngrok http 8080`). Elige **un** canal — ambos aprovisionan un número de WhatsApp usable al instante, sin verificación de negocio para la demo.
+Necesitas Node ≥ 22, una clave del proveedor y un túnel HTTPS público (`ngrok http 8080`). Elige **un** canal. Ambos aprovisionan un número de WhatsApp para la demo.
+
+`OPENROUTER_API_KEY` selecciona OpenRouter con `google/gemini-3.1-flash-lite` por defecto. Usa `OPENROUTER_MODEL` para elegir otro modelo compatible con herramientas. Si la clave está vacía o ausente, se usa `ANTHROPIC_API_KEY` con `MODEL` (por defecto `claude-sonnet-4-6`).
 
 ### Opción A — Twilio WhatsApp Sandbox (la más rápida)
 
@@ -112,7 +114,7 @@ scripts/                   simulate (REPL + demo offline), test, validate, check
 | `npm run validate` | preflight de cada config/menú/listing; verifica la matemática del PRD |
 | `npm test` | 15 tests determinísticos de dominio + 5 smoke checks de canal (sin red) |
 | `npm run demo` | flujo de taquería offline con guión, con herramientas reales — **respaldo de escenario** |
-| `npm run simulate` | REPL en vivo contra el modelo real (requiere `ANTHROPIC_API_KEY`) |
+| `npm run simulate` | REPL en vivo contra el modelo real (requiere una clave del proveedor) |
 | `npm run simulate -- --business=inmobiliaria-cdmx` | REPL como el agente inmobiliario |
 | `npm start` | levanta el servidor webhook + tablero de operación |
 | `npm run typecheck` | `tsc --noEmit` (necesita `npm install` para `@types`) |
